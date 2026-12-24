@@ -11,17 +11,17 @@ error penjat_hum::fer_error(int codi) {
     // Verifica el constructor exacte d'error en <esin/error> del vostre entorn.
     switch (codi) {
         case DICC_BUIT:
-            return error(DICC_BUIT, "Diccionari buit.");
+            return error(DICC_BUIT, "penjat_hum", "Diccionari buit.");
         case ERRORS_INCORRECTE:
-            return error(ERRORS_INCORRECTE, "Nombre d'errors no pot zero.");
+            return error(ERRORS_INCORRECTE, "penjat_hum", "Nombre d'errors no pot zero.");
         case CARACTER_INVALID:
-            return error(CARACTER_INVALID, "Caracter invalid.");
+            return error(CARACTER_INVALID, "penjat_hum", "Caracter invalid.");
         case RONDA_REPETEIX_LLETRA:
-            return error(RONDA_REPETEIX_LLETRA, "Es repeteix una lletra ja registrada.");
+            return error(RONDA_REPETEIX_LLETRA, "penjat_hum", "Es repeteix una lletra ja registrada.");
         case PARTIDA_ACABADA:
-            return error(PARTIDA_ACABADA, "La partida ja s'ha acabat.");
+            return error(PARTIDA_ACABADA, "penjat_hum", "La partida ja s'ha acabat.");
         default:
-            return error(codi, "Error desconegut.");
+            return error(codi, "penjat_hum", "Error desconegut.");
     }
 }
 
@@ -34,8 +34,7 @@ penjat_hum::penjat_hum(const diccionari& D)
       _max_errors(0),
       _nr_rondes(0),
       _encerts_restants(0),
-      _partida_activa(false),
-      _rng(random_device{}()) {
+      _partida_activa(false) {
     neteja_lletres(_provades);
     if (_dicc->num_pal() == 0) {
         throw fer_error(DICC_BUIT);
@@ -51,8 +50,7 @@ penjat_hum::penjat_hum(const penjat_hum& a)
       _max_errors(a._max_errors),
       _nr_rondes(a._nr_rondes),
       _encerts_restants(a._encerts_restants),
-      _partida_activa(a._partida_activa),
-      _rng(a._rng) {
+      _partida_activa(a._partida_activa) {
     for (int i = 0; i < 26; ++i) {
         _provades[i] = a._provades[i];
     }
@@ -69,7 +67,6 @@ penjat_hum& penjat_hum::operator=(const penjat_hum& a) {
         _nr_rondes = a._nr_rondes;
         _encerts_restants = a._encerts_restants;
         _partida_activa = a._partida_activa;
-        _rng = a._rng;
         for (int i = 0; i < 26; ++i) {
             _provades[i] = a._provades[i];
         }
@@ -91,8 +88,9 @@ void penjat_hum::nova_paraula(nat num_err) {
         throw fer_error(DICC_BUIT);
     }
 
+    static mt19937 rng(random_device{}());
     uniform_int_distribution<nat> dist(0, n - 1);
-    nat idx = dist(_rng);
+    nat idx = dist(rng);
 
     _paraula = (*_dicc)[idx];
     _reconstruccio.assign(_paraula.size(), '_');

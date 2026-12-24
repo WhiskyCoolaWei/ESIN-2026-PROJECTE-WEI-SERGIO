@@ -1,4 +1,5 @@
 #include "penjat_maq.hpp"
+#include "word_toolkit.hpp"
 
 penjat_maq::penjat_maq(const diccionari& D) : _dicc(&D), _reconstruccio(""), _errors(""),
                                               _provades(26, false), _nrondes(0)
@@ -10,13 +11,15 @@ penjat_maq::penjat_maq(const penjat_maq& a) : _dicc(a._dicc), _reconstruccio(a._
 {
 }
 
-penjat_maq::penjat_maq& operator=(const penjat_maq& a) : _dicc(a._dicc), _reconstruccio(a._reconstruccio), _errors(a._errors),
-                                              _provades(a._provades), _nrondes(a._nrondes)
-{
-    if(this != &a)
-    {
-        return *this;
+penjat_maq& penjat_maq::operator=(const penjat_maq& a) {
+    if (this != &a) {
+        _dicc = a._dicc;
+        _reconstruccio = a._reconstruccio;
+        _errors = a._errors;
+        _provades = a._provades;
+        _nrondes = a._nrondes;
     }
+    return *this;
 }
 
 penjat_maq::~penjat_maq() noexcept
@@ -31,44 +34,33 @@ void penjat_maq::nova_paraula(nat k)
     _nrondes = 0;
 }
 
-void penjat_maq::registra_ronda(char c, const vector<nat>& on)
-{
-    if(c < 'A' or c > 'Z')
-    {
-        throw error(CARACTER_INVALID);
+void penjat_maq::registra_ronda(char c, const vector<nat>& on) {
+    if (c < 'A' || c > 'Z') {
+        throw error(CARACTER_INVALID, "penjat_maq", "Caracter invalid.");
+    }
+    if (_provades[c - 'A']) {
+        throw error(RONDA_REPETEIX_LLETRA, "penjat_maq", "Es repeteix una lletra ja registrada.");
     }
 
-    if(_provades[c - 'A'])
-    {
-        throw error(RONDA_REPETEIX_LLETRA);
-    }
-
-    bool es_valid = true;
-    nat i = 0;
-    while(es_valid and i < on.size())
-    {
-        if(on[i] >= _reconstruccio.size())
-        {
-            es_valid = false;
+    const nat k = static_cast<nat>(_reconstruccio.size());
+    vector<bool> vist(k, false);
+    for (nat pos : on) {
+        if (pos >= k || vist[pos] || _reconstruccio[pos] != '_') {
+            throw error(POSICIO_INVALIDA, "penjat_maq", "Posicio invalida.");
         }
-        ++i;
-    }
-    if(not es_valid)
-    {
-        throw error(POSICIO_INVALIDA);
+        vist[pos] = true;
     }
 
-    ++_nrondes;
+    // A partir d'aquí, la validació és atòmica: ja es pot mutar l'estat.
     _provades[c - 'A'] = true;
-    
-    if(on.empty())
-    {
-        _errors += c;
-    }
+    ++_nrondes;
 
-    for(nat j = 0; j < on.size(); ++j)
-    {
-        _reconstruccio[on[j]] = c;
+    if (on.empty()) {
+        _errors.push_back(c);
+    } else {
+        for (nat pos : on) {
+            _reconstruccio[pos] = c;
+        }
     }
 }
 

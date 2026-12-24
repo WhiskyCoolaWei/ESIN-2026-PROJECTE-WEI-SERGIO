@@ -35,48 +35,30 @@ es retorna el caràcter ’\0’, és a dir, el caràcter de codi ASCII 0.
 */
 //Coste: e(numero de letras excluidas) que acceden a vfrequencia, accesos O(1), mientras que para recorrer todas las palabras de la lista L es de m(longitud de la palabra) * n(numero de palabras de la lista)
 //El coste total es la suma del coste de e + m * n, donde e es size de excl, m es el size de una palabra de la lista y n es la cantidad de la palabras de la lista
-char word_toolkit::mes_frequent(const string& excl, const list<string>& L) noexcept
-{
-    //Creamos un vector de 26 casillas, lo que ocuparia de la A..Z, todos a 0
-    vector<int>vfrequencia(26,0);
-
-    for(unsigned int i = 0; i < excl.size(); i++)
-    {
-        //Asignamos -1 como nuestro flag para indicar casilla invalida/excluida a las posiciones del vector.
-        //hacemos la operacion aritmetica de caracter - 'A' para calcular de manera ascii la posicion de 0 a 26, que coincide con las posiciones de la A a la Z
-        vfrequencia[excl[i] - 'A'] = -1;
-    }
-    
-    for(list<string>::const_iterator it = L.begin(); it != L.end(); ++it)
-    {
-        //En cada iteracion de la lista cogemos el objeto tipo string apuntado actual
-        const string& p = *it;
-        //Recorremos cada caracter de la palabra en nuestro vector de frecuencia, en el que incrementamos +1 a cada posicion que pertenezca al caracter comparado, 
-        //exceptuando a las excluidas
-        for(unsigned int i = 0; i < p.size(); i++)
-        {
-            int posVector = p[i] - 'A';
-            //Si no es excluida le sumamos +1
-            if(vfrequencia[posVector] != -1)
-            {
-                ++vfrequencia[posVector];
+char word_toolkit::mes_frequent(const string& excl, const list<string>& L) noexcept {
+    int freq[26] = {0};
+    for (const string& paraula : L) {
+        for (char c : paraula) {
+            if (c >= 'A' && c <= 'Z') {
+                ++freq[c - 'A'];
             }
         }
     }
-    //Recorremos todo el vector frecuencia en busca de la casilla con el valor mas alto, 
-    // tal que ej:   [-1][4][0][1][2][5] 
-    // Recorreriamos todo el vector comparando, si en dicha casilla el valor es mayor, guardamos su NUMERO DE CASILLA respecto al VECTOR y la informacion de la casilla.
-    char cMax = '\0';
-    int fMax = -1;
 
-    for(unsigned int i = 0; i < vfrequencia.size(); ++i)
-    {
-        if(vfrequencia[i] > fMax)
-        {
-            fMax = vfrequencia[i];
-            //Pasar de nuevo de numero int a caracter,  el valor de 'A' en ascii y le incrementamos i, donde i es una de las posiciones del vector frecuencia que traducido seria una letra de la A a la Z
-            cMax = 'A' + i;
+    bool exclos[26] = {false};
+    for (char c : excl) {
+        if (c >= 'A' && c <= 'Z') {
+            exclos[c - 'A'] = true;
         }
     }
-    return cMax;
+
+    int max_freq = 0;
+    char millor = '\0';
+    for (int i = 0; i < 26; ++i) {
+        if (!exclos[i] && freq[i] > max_freq) {
+            max_freq = freq[i];
+            millor = static_cast<char>('A' + i);
+        }
+    }
+    return millor;
 }

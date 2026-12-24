@@ -324,7 +324,7 @@ void diccionari::satisfan_patro_nodes(const node* t, nat i, const vector<vector<
 //       >= k de los subárboles de t y de sus hermanos. paraula queda como
 //       estaba al empezar.
 // Coste: O(n), siendo n el número de nodos de esos subárboles.
-void diccionari::llista_paraules_nodes(node* t, nat k, string paraula, list<string>& L)
+void diccionari::llista_paraules_nodes(const node* t, nat k, string paraula, list<string>& L)
 {
     if(t != nullptr)
     {

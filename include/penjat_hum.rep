@@ -18,7 +18,6 @@ nat _nr_rondes;               // Nombre de rondes registrades
 nat _encerts_restants;        // Nombre de posicions encara per descobrir
 bool _partida_activa;         // Cert mentre la partida estigui en curs
 bool _provades[26];           // Marca si la lletra 'A' + i ja s'ha provat
-mt19937 _rng;                 // Generador pseudoaleatori (biblioteca <random>)
 
 static void neteja_lletres(bool provades[26]) noexcept;
 static error fer_error(int codi);
