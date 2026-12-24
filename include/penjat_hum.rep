@@ -1,0 +1,24 @@
+// Representació interna de la classe penjat_hum.
+//
+// Alternatives considerades:
+// 1) Còpia del diccionari dins de l'objecte: descartada pel cost en espai
+//    O(N * L) i temps de còpia; es guarda un punter no propietari al diccionari.
+// 2) Conjunt dinàmic (std::set / std::vector) per a lletres provades: un array
+//    fix de 26 booleans redueix el cost a O(1) en temps i espai.
+//
+// Cost espacial: O(K + E), on K és la longitud de la paraula secreta i E <= 26
+// és el nombre d'errors acumulats (comptadors i taula de 26 booleans en O(1)).
+
+const diccionari* _dicc;      // Diccionari vinculat (no propietari)
+string _paraula;              // Paraula secreta escollida en la partida activa
+string _reconstruccio;        // Estat parcial amb '_' i lletres encertades
+string _errors;               // Lletres errònies en l'ordre en què s'han provat
+nat _max_errors;              // Màxim d'errors permesos en la partida
+nat _nr_rondes;               // Nombre de rondes registrades
+nat _encerts_restants;        // Nombre de posicions encara per descobrir
+bool _partida_activa;         // Cert mentre la partida estigui en curs
+bool _provades[26];           // Marca si la lletra 'A' + i ja s'ha provat
+mt19937 _rng;                 // Generador pseudoaleatori (biblioteca <random>)
+
+static void neteja_lletres(bool provades[26]) noexcept;
+static error fer_error(int codi);
