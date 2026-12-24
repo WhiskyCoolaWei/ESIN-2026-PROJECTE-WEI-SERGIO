@@ -1,0 +1,9 @@
+const diccionari* _dicc;
+string _reconstruccio;
+string _errors;
+vector<bool> _provades;
+nat _nrondes;
+
+// Devuelve en q el patrón de la partida actual (una componente por índice)
+// para satisfan_patro. Coste: O(k·26).
+void construeix_patro(vector<string>& q) const;
